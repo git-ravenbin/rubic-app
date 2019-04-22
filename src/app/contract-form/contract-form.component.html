@@ -22,15 +22,8 @@
       <div class="grid-cell grid-cell-1-5">
         <div class="steps-mobile_item"
              [ngClass]="{
-                'checked': (openedForm > 2) && extraForm.valid,
-                'opened': openedForm === 2
-             }"></div>
-      </div>
-      <div class="grid-cell grid-cell-1-5" *ngIf="withAdvancedOptions">
-        <div class="steps-mobile_item"
-             [ngClass]="{
-                'checked': (openedForm > 3) && advancedForm.valid,
-                'opened': openedForm === 3
+                'checked': (openedForm > 100) && extraForm.valid,
+                'opened': openedForm === 100
              }"></div>
       </div>
       <div class="grid-cell grid-cell-1-5">
@@ -205,7 +198,8 @@
                  (click)="openedForm = (tokensForm.valid && editableContract) ? 1 : openedForm;">
               Extra options
             </div>
-            <form class="form-block_fieldset" #extraForm="ngForm" (submit)="!withAdvancedOptions ? createContract(tokensForm) : gotToForm(2)">
+            <form class="form-block_fieldset" #extraForm="ngForm"
+                  (submit)="createContract(tokensForm)">
               <div class="grid-row">
                 <div class="grid-cell grid-cell-3-4 grid-cell-ps-1">
                   <div class="grid-row">
@@ -319,40 +313,8 @@
             </form>
           </div>
 
-
-          <div class="form-block" *ngIf="withAdvancedOptions"
-                [ngClass]="{
-                  hidden: !(extraForm.valid && (openedForm === 2)),
-                  'form-block__active': extraForm.valid && editableContract,
-                  checked: advancedForm.valid && (openedForm > 2)
-               }">
-            <div class="form-block_title"
-                 (click)="gotToForm((extraForm.valid && editableContract) ? 2 : openedForm);">
-              Advanced options
-            </div>
-            <form class="form-block_fieldset" #advancedForm="ngForm" (submit)="createContract(tokensForm)">
-              <div class="form-field">
-                <label class="form-field_label">Minimum contribution in {{tokens.base.token.token_name}}</label>
-                <div class="grid-row">
-                  <div class="grid-cell grid-cell-2-3 grid-cell-vs-1">
-                    <div class="form-field_input">
-                      {{advancedForm.value['invest-base-min']}}
-                      <input type="text"
-                             name="invest-base-min"
-                             ngModel
-                             [appBigNumber]="{
-                                decimals: tokens.base.token.decimals,
-                                min: 0,
-                                max: tokens.base.amount
-                             }">
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </form>
-          </div>
           <div class="form-block"
-               [ngClass]="{hidden: !(tokensForm.valid && (openedForm === 2)), checked: !editableContract}">
+               [ngClass]="{hidden: !(tokensForm.valid && (openedForm === 100)), checked: !editableContract}">
             <div class="form-block_title">
               Check details
               <span *ngIf="tokens.base.token.token_short_name && tokens.quote.token.token_short_name">
