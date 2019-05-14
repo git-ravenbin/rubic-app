@@ -22,22 +22,21 @@
       <div class="grid-cell grid-cell-1-5">
         <div class="steps-mobile_item"
              [ngClass]="{
-                'checked': (openedForm > 2) && extraForm.valid,
-                'opened': openedForm === 2
+                'checked': (openedForm > 100) && extraForm.valid,
+                'opened': openedForm === 100
              }"></div>
       </div>
       <div class="grid-cell grid-cell-1-5">
         <div class="steps-mobile_item"
              [ngClass]="{
                 'checked': originalContract.state === 'WAITING_FOR_DEPLOYMENT',
-                'opened': openedForm === 3
+                'opened': openedForm === 101
             }"></div>
       </div>
       <div class="grid-cell grid-cell-1-5">
         <div class="steps-mobile_item"
              [ngClass]="{
-                'checked': originalContract.state === 'WAITING_FOR_DEPLOYMENT',
-                'opened': openedForm === 4
+                'opened': openedForm === 102
             }"></div>
       </div>
     </div>
@@ -63,8 +62,9 @@
                       <div class="form-field_input">
                         <input type="hidden" required [ngModel]="requestData.tokens_info.base.token.address" name="base_address">
                         <input type="hidden" required [ngModel]="requestData.tokens_info.base.amount" name="base_limit">
-                        <app-token-input [tokenModel]="requestData.tokens_info.base"
-                                         [updateModel]="changeModel"></app-token-input>
+                        <app-token-input
+                          [setToken]="BaseTokenCustom"
+                          [tokenModel]="requestData.tokens_info.base"></app-token-input>
                       </div>
                     </div>
                     <div class="grid-cell grid-cell-1-4 grid-cell-ps-1">
@@ -115,8 +115,9 @@
                         <input type="hidden" required [ngModel]="requestData.tokens_info.quote.token.address" name="quote_address">
                         <input type="hidden" required [ngModel]="requestData.tokens_info.quote.amount" name="quote_limit">
 
-                        <app-token-input [tokenModel]="requestData.tokens_info.quote"
-                                         [updateModel]="changeModel"></app-token-input>
+                        <app-token-input
+                          [setToken]="QuoteTokenCustom"
+                          [tokenModel]="requestData.tokens_info.quote"></app-token-input>
                       </div>
                     </div>
                     <div class="grid-cell grid-cell-1-4 grid-cell-ps-1">
@@ -161,13 +162,13 @@
               <div class="form-field">
                 <div class="form-field_description"
                      *ngIf="
-                        requestData.tokens_info.base.token &&
-                        requestData.tokens_info.quote.token &&
+                        requestData.tokens_info.base.token?.address &&
+                        requestData.tokens_info.quote.token?.address &&
                         requestData.tokens_info.base.amount &&
                         requestData.tokens_info.quote.amount">
                       <span>
                         Rate:
-                        {{(requestData.tokens_info.base.amount / requestData.tokens_info.quote.amount) | number : '1.0-4'}}
+                        {{checkRate() | bigNumberFormat : 0 : true : false : 4}}
                         {{requestData.tokens_info.base.token.token_short_name}} / 1 {{requestData.tokens_info.quote.token.token_short_name}}
                       </span>
                   <button class="revert-btn" (click)="revertCoins()" type="button">
@@ -198,7 +199,8 @@
                  (click)="openedForm = (tokensForm.valid && editableContract) ? 1 : openedForm;">
               Extra options
             </div>
-            <form class="form-block_fieldset" #extraForm="ngForm" (submit)="createContract(tokensForm)">
+            <form class="form-block_fieldset" #extraForm="ngForm"
+                  (submit)="createContract(tokensForm)">
               <div class="grid-row">
                 <div class="grid-cell grid-cell-3-4 grid-cell-ps-1">
                   <div class="grid-row">
@@ -239,10 +241,10 @@
                                  class="min-text" placeholder="Choose a time">
                           <ngx-material-timepicker #picker></ngx-material-timepicker>
                           <span class="mat-datepicker-toggle" (click)="picker.open()" >
-                              <button mat-button mat-icon-button type="button">
-                                <img src="./assets/images/icons/time.svg">
-                              </button>
-                            </span>
+                            <button mat-button mat-icon-button type="button">
+                              <img src="./assets/images/icons/time.svg">
+                            </button>
+                          </span>
                         </div>
                       </div>
                     </div>
@@ -311,8 +313,9 @@
               </button>
             </form>
           </div>
+
           <div class="form-block"
-               [ngClass]="{hidden: !(tokensForm.valid && (openedForm === 2)), checked: !editableContract}">
+               [ngClass]="{hidden: !(tokensForm.valid && (openedForm === 100)), checked: !editableContract}">
             <div class="form-block_title">
               Check details
               <span *ngIf="tokens.base.token.token_short_name && tokens.quote.token.token_short_name">
@@ -344,21 +347,21 @@
 
                 <div class="token-info_balance info-content-block">
                   <span class="token-info_balance_title">You have</span>
-                  <span class="token-info_balance_count">{{tokens.base.amount | number}}</span>
+                  <span class="token-info_balance_count">{{tokens.base.amount | bigNumberFormat : tokens.base.token.decimals : true}}</span>
                 </div>
 
                 <div class="form-field_description info-content-block">
-                    <span>
-                      <span>Rate:</span>
-                      <span *ngIf="!revertedRate">
-                        {{(tokens.base.amount / tokens.quote.amount) | number : '1.0-4'}}
-                        {{tokens.base.token.token_short_name}} / 1 {{tokens.quote.token.token_short_name}}
-                      </span>
-                      <span *ngIf="revertedRate">
-                        {{(tokens.quote.amount / tokens.base.amount) | number : '1.0-4'}}
-                        {{tokens.quote.token.token_short_name}} / 1 {{tokens.base.token.token_short_name}}
-                      </span>
+                  <span>
+                    <span>Rate:</span>
+                    <span *ngIf="!revertedRate">
+                      {{checkRate()  | bigNumberFormat : 0 : true : false : 4}}
+                      {{tokens.base.token.token_short_name}} / 1 {{tokens.quote.token.token_short_name}}
                     </span>
+                    <span *ngIf="revertedRate">
+                      {{checkRate(true)  | bigNumberFormat : 0 : true : false : 4}}
+                      {{tokens.quote.token.token_short_name}} / 1 {{tokens.base.token.token_short_name}}
+                    </span>
+                  </span>
                   <button class="revert-btn" (click)="revertedRate = !revertedRate">
                     <img src="./assets/images/icons/revert.svg">
                   </button>
@@ -383,7 +386,7 @@
                 </div>
                 <div class="token-info_balance info-content-block">
                   <span class="token-info_balance_title">You want to get</span>
-                  <span class="token-info_balance_count">{{tokens.quote.amount | number}}</span>
+                  <span class="token-info_balance_count">{{tokens.quote.amount  | bigNumberFormat : tokens.quote.token.decimals : true}}</span>
                 </div>
               </div>
 
