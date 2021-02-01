@@ -1,4 +1,5 @@
-import { Component, OnInit } from '@angular/core';
+import {Component, Input, OnInit} from '@angular/core';
+import {BLOCKCHAIN_NAMES} from '../trades-form/trades-form.component';
 
 @Component({
   selector: 'app-instant-trades',
@@ -6,6 +7,8 @@ import { Component, OnInit } from '@angular/core';
   styleUrls: ['./instant-trades.component.scss']
 })
 export class InstantTradesComponent implements OnInit {
+
+  @Input() blockchain: BLOCKCHAIN_NAMES;
 
   constructor() { }
 
