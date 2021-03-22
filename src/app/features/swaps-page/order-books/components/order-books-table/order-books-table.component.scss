@@ -17,6 +17,10 @@ $primary-color: #4aa956;
 }
 
 ::ng-deep {
+  .mat-row {
+    cursor: pointer;
+  }
+
   .mat-option:hover:not(.mat-option-disabled) {
     background: inherit;
 
@@ -24,6 +28,7 @@ $primary-color: #4aa956;
       color: $primary-color;
     }
   }
+
   .mat-option.mat-selected:not(.mat-option-multiple):not(.mat-option-disabled),
   .mat-option.mat-active {
     background: inherit;
