@@ -4,12 +4,11 @@
       [loading]="loading"
       formType="to"
       [tokens]="tokens"
-      [formService]="formService"
+      [formService]="swapFormService"
     ></app-rubic-tokens>
     <app-amount-estimated
       [formService]="swapFormService"
       [loading]="tradeStatus === TRADE_STATUS.LOADING"
-      [errorText]="crossChainRoutingErrorText"
     ></app-amount-estimated>
   </div>
 
