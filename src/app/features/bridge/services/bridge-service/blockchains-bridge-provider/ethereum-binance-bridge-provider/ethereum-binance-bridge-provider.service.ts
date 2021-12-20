@@ -40,14 +40,14 @@ export class EthereumBinanceBridgeProviderService extends BlockchainsBridgeProvi
     throw new UnknownError();
   }
 
-  approve(bridgeTrade: BridgeTrade): Observable<TransactionReceipt> {
+  public approve(bridgeTrade: BridgeTrade): Observable<TransactionReceipt> {
     if (bridgeTrade.token.symbol === 'RBC') {
       return this.rubicBridgeProvider.approve(bridgeTrade);
     }
     throw new UnknownError();
   }
 
-  needApprove(bridgeTrade: BridgeTrade): Observable<boolean> {
+  public needApprove(bridgeTrade: BridgeTrade): Observable<boolean> {
     if (bridgeTrade.token.symbol === 'RBC') {
       return this.rubicBridgeProvider.needApprove(bridgeTrade);
     }
