@@ -1,9 +1,7 @@
-import { Injectable } from '@angular/core';
 import { tuiPure } from '@taiga-ui/cdk';
 import { AirdropNode } from '@features/swap-and-earn/models/airdrop-node';
 import { BigNumber as EthersBigNumber } from '@ethersproject/bignumber/lib/bignumber';
 import BigNumber from 'bignumber.js';
-import sourceAirdropMerkle from '@features/swap-and-earn/constants/airdrop/airdrop-merkle-tree.json';
 import BalanceTree from '@features/swap-and-earn/utils/balance-tree';
 
 interface SourceNode {
@@ -11,10 +9,19 @@ interface SourceNode {
   balance: string;
 }
 
-@Injectable()
-export class AirdropMerkleService {
+interface Claim {
+  [key: string]: {
+    index: number;
+    amount: string;
+    proof: string[];
+  };
+}
+
+export abstract class SwapAndEarnMerkleService {
+  protected constructor(private readonly claims: Claim) {}
+
   private readonly merkleTreeSource: { [Key: string]: SourceNode } = Object.entries(
-    sourceAirdropMerkle.claims
+    this.claims
   ).reduce((acc, node) => {
     return {
       ...acc,
@@ -31,8 +38,6 @@ export class AirdropMerkleService {
       amount: EthersBigNumber.from(balance)
     }))
   );
-
-  constructor() {}
 
   @tuiPure
   public getProofByAddress(address: string): string[] | null {
